@@ -2,7 +2,7 @@ module github.com/joeblew999/ubuntu-website
 
 go 1.27.0
 
-toolchain go1.27.3
+toolchain go1.27.5
 
 require (
 	github.com/bounoable/deepl v0.8.0

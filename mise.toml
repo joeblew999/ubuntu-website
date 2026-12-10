@@ -29,40 +29,40 @@ npm.package_manager = "aube"
 
 [tools]
 # Local, CI and Cloudflare's Workers Builds (root:cloudflare-build installs it there); see CLAUDE.md Hugo Version.
-hugo-extended = "0.169.0"
+hugo-extended = "latest"
 # node is the one JavaScript runtime (Hugo's Tailwind, the theme generator); aube installs the site's npm packages
 # (package.json, pnpm-lock.yaml in pnpm's format, build approvals in aube-workspace.yaml), and only that.
-node = "26.13.0"
-aube = "2.9.0"
+node = "latest"
+aube = "latest"
 # Dev process orchestration (dev:up / process-compose.yaml); not in Homebrew core.
-process-compose = "1.124.0"
+process-compose = "latest"
 # GitHub CLI (tools:gh:*, release tasks).
-gh = "2.103.3"
+gh = "latest"
 # Google API enablement (google-mcp:tf:*, terraform/google-mcp).
-terraform = "1.17.1"
+terraform = "latest"
 # Google MCP server (.mcp.json): upstream release binary, exact version.
-"github:ngs/google-mcp-server" = "0.8.0"
+"github:ngs/google-mcp-server" = "latest"
 # Search Console (+ Bing Webmaster Tools, GA4) as an MCP server for Claude (.mcp.json) and a CLI for checks
 # (search-console:*): index status, sitemaps, search performance. Read-only unless setup grants more; it signs in
 # through our OAuth client (GOOGLE_CLIENT_ID/SECRET via fnox), its tokens in the macOS keychain. Chosen 2026-11-04
 # over AminForou/mcp-gsc (always full write scope, no releases, MCP only) and the others (TODO.md).
-"npm:search-console-mcp" = "2.1.4"
+"npm:search-console-mcp" = "latest"
 # Resolves the Google servers' GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET from the keychain (fnox.toml).
-fnox = { version = "1.47.0", workflow = "release.yml" }
+fnox = { version = "latest", workflow = "release.yml" }
 # JSON, by hand (the Go parses its own).
-jq = "1.8.2"
+jq = "latest"
 # The GitHub workflows, linted (root:check-workflows, in root:ci); actionlint checks their run steps with shellcheck.
-actionlint = "1.7.12"
-shellcheck = "0.11.0"
+actionlint = "latest"
+shellcheck = "latest"
 # The workflows' actions pinned to commit SHAs (root:check-actions, in root:ci), and updated (upgrade:actions).
-pinact = "5.0.2"
+pinact = "latest"
 # Cloudflare's own CLI (its API on its own login, no token in .env): cache purge, Email Routing (cf:*). Beta; the version
 # mise-cloudflare pins too.
-"npm:cf" = "1.0.0-beta.26"
+"npm:cf" = "latest"
 # Git LFS: static/videos/*.mp4 are LFS files (.gitattributes).
-git-lfs = "3.8.1"
+git-lfs = "latest"
 # Go module upgrades incl. major versions (upgrade:modules).
-"aqua:oligot/go-mod-upgrade" = "0.13.0"
+"aqua:oligot/go-mod-upgrade" = "latest"
 
 [env]
 # API keys and tokens (DEEPL_API_KEY, UBUNTU_WEBSITE_CF_TOKEN, MAILERLITE_API_KEY, …) from .env, gitignored; none in
