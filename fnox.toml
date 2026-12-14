@@ -1,11 +1,24 @@
-# Secret resolution for ubuntu-website. Values live in the macOS keychain; this file declares the contract.
-# (Never omit `-p keychain` on `fnox set`: without it values get inlined as plaintext.)
+# ── NodeWarden: written by `mise run vault:standardize` (nodewarden repo) ──
+# ubuntu-website's secrets live in NodeWarden, the joeblew999 vault; only their names are here.
+#   provider "shared"  = folder "Shared"  (secrets several projects use)
+#   provider "project" = folder "Projects/ubuntu-website"  (this project's own)
+# Add or change a value: mise run vault:set NAME   (in the nodewarden repo)
+# Commands that need them get them through fnox: fnox exec -- <command>
+# ──────────────────────────────────────────────────────────────────────────
+
+# Secret resolution for ubuntu-website: this file declares the contract.
 #
 # Google MCP server (.mcp.json runs `mise exec -- fnox exec -- google-mcp-server`): the OAuth client of the
 # "Desktop app" credentials in Google Cloud. Account tokens stay in ~/.google-mcp-accounts.
 #   mise run google-mcp:secret GOOGLE_CLIENT_ID       # hidden prompt (or stdin)
 #   mise run google-mcp:secret GOOGLE_CLIENT_SECRET
 
+
+[providers.shared]
+# Secrets several projects use: the "Shared" folder in NodeWarden.
+type    = "bitwarden"
+profile = "NodeWarden"
+folder  = "Shared"
 
 [providers.project]
 # This project's own secrets: the "Projects/ubuntu-website" folder in NodeWarden.
