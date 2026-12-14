@@ -6,10 +6,16 @@
 #   mise run google-mcp:secret GOOGLE_CLIENT_ID       # hidden prompt (or stdin)
 #   mise run google-mcp:secret GOOGLE_CLIENT_SECRET
 
-[providers.keychain]
-type = "keychain"
-service = "fnox"
+
+[providers.project]
+# This project's own secrets: the "Projects/ubuntu-website" folder in NodeWarden.
+type    = "bitwarden"
+profile = "NodeWarden"
+folder  = "Projects/ubuntu-website"
 
 [secrets]
-GOOGLE_CLIENT_ID= { provider = "keychain", value = "UBUNTU_WEBSITE_GOOGLE_CLIENT_ID" }
-GOOGLE_CLIENT_SECRET= { provider = "keychain", value = "UBUNTU_WEBSITE_GOOGLE_CLIENT_SECRET" }
+GOOGLE_CLIENT_ID= { provider = "project", value = "UBUNTU_WEBSITE_GOOGLE_CLIENT_ID" }
+GOOGLE_CLIENT_SECRET= { provider = "project", value = "UBUNTU_WEBSITE_GOOGLE_CLIENT_SECRET" }
+
+# Added when the global secret list was removed (each repo lists its own):
+CLOUDFLARE_API_TOKEN = { provider = "shared", value = "CLOUDFLARE_API_TOKEN" }
