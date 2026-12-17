@@ -23,7 +23,7 @@ Created (Dec 2024); moving the repo there is deferred, as people are looking at 
 2. Transfer it (github.com/joeblew999/ubuntu-website/settings → Transfer → ubuntusoftware-net), then fork it back to personal (`gh repo fork ubuntusoftware-net/ubuntu-website --clone=false`).
 3. `git remote set-url origin https://github.com/ubuntusoftware-net/ubuntu-website`, and `git remote add personal https://github.com/joeblew999/ubuntu-website`.
 4. `repo_url` in `content/*/pkg/*.md` (all five languages).
-5. Workers Builds is connected to the repo by name: connect it again (`mise run cloudflare:09-connect-github`).
+5. Workers Builds is connected to the repo by name: connect it again (`mise run cloudflare:connect-github`).
 6. Check: the workflows run on the org; vanity imports work (`go get www.ubuntusoftware.net/pkg/mailerlite`); old links redirect (GitHub does that for a while).
 
 ---
