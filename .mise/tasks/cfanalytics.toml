@@ -1,7 +1,9 @@
 # The site's traffic from Cloudflare Web Analytics, against the last report (.analytics-state.json). Each task runs one
 # command of the cfanalytics binary, cmd/cfanalytics; flags pass through:
 #   mise run cfanalytics:report --days 30 -v
-# The weekly one is .github/workflows/monitor-cfanalytics.yml: mise run cfanalytics:issue. UBUNTU_WEBSITE_CF_TOKEN from .env.
+# The weekly one is .github/workflows/monitor-cfanalytics.yml: mise run cfanalytics:issue.
+# UBUNTU_WEBSITE_CF_TOKEN comes from NodeWarden: each task's shell is fnox exec --only it (fnox.toml), while run
+# stays <binary> <command> for misecheck. In CI, the workflow sets it.
 
 ["cfanalytics:build"]
 description = "Build cfanalytics (cmd/cfanalytics) into bin/: the cfanalytics:* tasks run it"
@@ -10,9 +12,11 @@ run = 'go build -o bin/ ./cmd/cfanalytics'
 ["cfanalytics:report"]
 description = "The traffic report (--days, -v, --webhook to post it)"
 depends = ["cfanalytics:build"]
+shell = "fnox exec --only UBUNTU_WEBSITE_CF_TOKEN -- sh -c"
 run = 'cfanalytics report'
 
 ["cfanalytics:issue"]
 description = "The weekly report as markdown for a GitHub issue; fails when traffic changed significantly"
 depends = ["cfanalytics:build"]
+shell = "fnox exec --only UBUNTU_WEBSITE_CF_TOKEN -- sh -c"
 run = 'cfanalytics issue'

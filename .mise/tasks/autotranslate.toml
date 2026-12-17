@@ -3,7 +3,9 @@
 # arguments and flags are passed through:
 #   mise run autotranslate:missing vi --provider claude-cli --dry-run
 #   mise run autotranslate:file content/english/blog/post.md de
-# DEEPL_API_KEY / CLAUDE_API_KEY from .env. Which pages need it: translate:content missing.
+# DEEPL_API_KEY / CLAUDE_API_KEY come from NodeWarden: each task's shell is fnox exec --only those two (fnox.toml), so it
+# gets them and no other secret, while run stays <binary> <command> for misecheck.
+# Which pages need it: translate:content missing.
 
 ["autotranslate:build"]
 description = "Build autotranslate (cmd/autotranslate) into bin/: the autotranslate:* tasks run it"
@@ -12,19 +14,23 @@ run = 'go build -o bin/ ./cmd/autotranslate'
 ["autotranslate:file"]
 description = "One page translated: file <path> <lang>"
 depends = ["autotranslate:build"]
+shell = "fnox exec --only DEEPL_API_KEY,CLAUDE_API_KEY -- sh -c"
 run = 'autotranslate file'
 
 ["autotranslate:missing"]
 description = "Every page missing in a language translated: missing <lang>"
 depends = ["autotranslate:build"]
+shell = "fnox exec --only DEEPL_API_KEY,CLAUDE_API_KEY -- sh -c"
 run = 'autotranslate missing'
 
 ["autotranslate:languages"]
 description = "The languages the provider can translate to"
 depends = ["autotranslate:build"]
+shell = "fnox exec --only DEEPL_API_KEY,CLAUDE_API_KEY -- sh -c"
 run = 'autotranslate languages'
 
 ["autotranslate:status"]
 description = "The provider's set-up and quota (DeepL's characters this month)"
 depends = ["autotranslate:build"]
+shell = "fnox exec --only DEEPL_API_KEY,CLAUDE_API_KEY -- sh -c"
 run = 'autotranslate status'

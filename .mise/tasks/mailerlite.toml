@@ -3,7 +3,8 @@
 # mailerlite binary, cmd/mailerlite; its subcommands pass through:
 #   mise run mailerlite:subscribers list            mise run mailerlite:subscribers add x@y.com "Name"
 #   mise run mailerlite:server PORT=8086 GROUP_ID=12345   (expose it with a tunnel, set it as Web3Forms' webhook)
-# MAILERLITE_API_KEY from .env.
+# MAILERLITE_API_KEY comes from NodeWarden: each task's shell is fnox exec --only it (fnox.toml), so it gets that key and
+# no other secret, while run stays <binary> <command> for misecheck.
 
 ["mailerlite:build"]
 description = "Build mailerlite (cmd/mailerlite) into bin/: the mailerlite:* tasks run it"
@@ -12,49 +13,59 @@ run = 'go build -o bin/ ./cmd/mailerlite'
 ["mailerlite:subscribers"]
 description = "Subscribers: list, count, get <email>, add <email> [name], delete <email>"
 depends = ["mailerlite:build"]
+shell = "fnox exec --only MAILERLITE_API_KEY -- sh -c"
 run = 'mailerlite subscribers'
 
 ["mailerlite:groups"]
 description = "Groups: list, create <name>, subscribers <id>, assign <id> <email>, unassign <id> <email>"
 depends = ["mailerlite:build"]
+shell = "fnox exec --only MAILERLITE_API_KEY -- sh -c"
 run = 'mailerlite groups'
 
 ["mailerlite:forms"]
 description = "Forms: list, subscribers <id>"
 depends = ["mailerlite:build"]
+shell = "fnox exec --only MAILERLITE_API_KEY -- sh -c"
 run = 'mailerlite forms'
 
 ["mailerlite:webhooks"]
 description = "Webhooks: list, create <url> [events], delete <id>"
 depends = ["mailerlite:build"]
+shell = "fnox exec --only MAILERLITE_API_KEY -- sh -c"
 run = 'mailerlite webhooks'
 
 ["mailerlite:automations"]
 description = "Automations: list, get <id>"
 depends = ["mailerlite:build"]
+shell = "fnox exec --only MAILERLITE_API_KEY -- sh -c"
 run = 'mailerlite automations'
 
 ["mailerlite:stats"]
 description = "The account's statistics"
 depends = ["mailerlite:build"]
+shell = "fnox exec --only MAILERLITE_API_KEY -- sh -c"
 run = 'mailerlite stats'
 
 ["mailerlite:open"]
 description = "The MailerLite dashboard opened (or a page of it)"
 depends = ["mailerlite:build"]
+shell = "fnox exec --only MAILERLITE_API_KEY -- sh -c"
 run = 'mailerlite open'
 
 ["mailerlite:releases"]
 description = "The GitHub releases emails link to: latest, list, urls"
 depends = ["mailerlite:build"]
+shell = "fnox exec --only MAILERLITE_API_KEY -- sh -c"
 run = 'mailerlite releases'
 
 ["mailerlite:server"]
 description = "The webhook server for Web3Forms' submissions (PORT=8086, GROUP_ID= to assign a group)"
 depends = ["mailerlite:build"]
+shell = "fnox exec --only MAILERLITE_API_KEY -- sh -c"
 run = 'mailerlite server'
 
 ["mailerlite:docs"]
 description = "The CLI's docs"
 depends = ["mailerlite:build"]
+shell = "fnox exec --only MAILERLITE_API_KEY -- sh -c"
 run = 'mailerlite docs'

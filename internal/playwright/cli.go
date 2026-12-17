@@ -135,7 +135,7 @@ func (a *cliApp) run(args []string) error {
 	case "cloudflare-email-add":
 		return a.runCloudflareEmailAdd(subArgs)
 	case "cloudflare-token":
-		return a.runCloudflareToken(subArgs)
+		return a.runCloudflareToken()
 
 	default:
 		return fmt.Errorf("unknown command: %s\nRun 'playwright' for usage", cmd)
@@ -283,19 +283,14 @@ func (a *cliApp) runCloudflareEmailAdd(args []string) error {
 	})
 }
 
-func (a *cliApp) runCloudflareToken(args []string) error {
+func (a *cliApp) runCloudflareToken() error {
 	domain := "ubuntusoftware.net"
-	envFile := ".env"
-	if len(args) > 0 {
-		envFile = args[0]
-	}
-
 	config := sites.DefaultCloudflareConfig(domain)
 	if a.profile != "" {
 		config.Profile = a.profile
 	}
 	cf := sites.NewCloudflareAutomation(config)
-	return cf.SetupAPIToken(envFile)
+	return cf.SetupAPIToken()
 }
 
 // =============================================================================
@@ -320,7 +315,7 @@ func printUsage(w io.Writer) {
 	fmt.Fprintln(w, "  cloudflare [page]        Open Cloudflare dashboard (email|pages|dns)")
 	fmt.Fprintln(w, "  cloudflare-email [domain] Open Cloudflare Email Routing")
 	fmt.Fprintln(w, "  cloudflare-email-add <from> <to> Add email forwarding rule (HIL)")
-	fmt.Fprintln(w, "  cloudflare-token         Setup Cloudflare API token (guided)")
+	fmt.Fprintln(w, "  cloudflare-token         Make a Cloudflare API token (guided); stored in NodeWarden")
 	fmt.Fprintln(w)
 	fmt.Fprintln(w, "Flags:")
 	fmt.Fprintln(w, "  -browser=ENGINE  Browser engine: chromium (default), firefox, webkit")

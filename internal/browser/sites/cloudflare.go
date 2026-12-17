@@ -12,6 +12,7 @@ import (
 	"fmt"
 	"net/http"
 	"os"
+	"os/exec"
 	"strings"
 	"time"
 
@@ -344,8 +345,8 @@ func (c *CloudflareAutomation) OpenDashboard(page string) error {
 // API Token Setup
 // =============================================================================
 
-// SetupAPIToken guides user through creating an API token and saves it.
-func (c *CloudflareAutomation) SetupAPIToken(envFile string) error {
+// SetupAPIToken guides user through creating an API token and stores it in NodeWarden.
+func (c *CloudflareAutomation) SetupAPIToken() error {
 	if err := c.Start(&browser.AutomationConfig{
 		Profile: browser.DefaultProfileDir() + "-cloudflare",
 		Timeout: 10 * time.Minute,
@@ -406,21 +407,25 @@ func (c *CloudflareAutomation) SetupAPIToken(envFile string) error {
 		c.Log("✓ Token verified successfully!")
 	}
 
-	// Save to .env file
 	c.Log("")
-	c.Log("Saving token to %s...", envFile)
-
-	if err := appendToEnvFile(envFile, "UBUNTU_WEBSITE_CF_TOKEN", token); err != nil {
-		return fmt.Errorf("could not save token: %w", err)
+	c.Log("Storing the token in NodeWarden as UBUNTU_WEBSITE_CF_TOKEN...")
+	if err := storeInVault("UBUNTU_WEBSITE_CF_TOKEN", token); err != nil {
+		return fmt.Errorf("could not store the token: %w", err)
 	}
-
-	c.Log("✓ Token saved!")
-	c.Log("")
-	c.Log("You can now use Cloudflare API commands:")
-	c.Log("  task cf:email:status")
-	c.Log("  task cf:email:add FROM=x TO=y")
+	c.Log("✓ Stored. Tasks read it through fnox (fnox.toml), e.g. mise run cfanalytics:report")
 
 	return nil
+}
+
+// storeInVault saves a secret in NodeWarden with the machine-wide `mise run vault:set`
+// (installed by the nodewarden repo's setup), which puts it in the folder fnox.toml
+// reads it from. The value goes in VAULT_VALUE, never on a command line.
+func storeInVault(name, value string) error {
+	cmd := exec.Command("mise", "run", "vault:set", name)
+	cmd.Env = append(os.Environ(), "VAULT_VALUE="+value)
+	cmd.Stdout = os.Stdout
+	cmd.Stderr = os.Stderr
+	return cmd.Run()
 }
 
 // verifyCloudflareToken tests if a token is valid
@@ -439,31 +444,4 @@ func verifyCloudflareToken(token string) (bool, error) {
 	defer resp.Body.Close()
 
 	return resp.StatusCode == 200, nil
-}
-
-// appendToEnvFile appends or updates a key=value in .env file
-func appendToEnvFile(filename, key, value string) error {
-	content, err := os.ReadFile(filename)
-	if err != nil && !os.IsNotExist(err) {
-		return err
-	}
-
-	lines := strings.Split(string(content), "\n")
-	found := false
-	newLines := make([]string, 0, len(lines)+1)
-
-	for _, line := range lines {
-		if strings.HasPrefix(line, key+"=") {
-			newLines = append(newLines, fmt.Sprintf("%s=%s", key, value))
-			found = true
-		} else {
-			newLines = append(newLines, line)
-		}
-	}
-
-	if !found {
-		newLines = append(newLines, fmt.Sprintf("%s=%s", key, value))
-	}
-
-	return os.WriteFile(filename, []byte(strings.Join(newLines, "\n")), 0644)
 }

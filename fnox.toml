@@ -30,5 +30,25 @@ folder  = "Projects/ubuntu-website"
 GOOGLE_CLIENT_ID= { provider = "project", value = "UBUNTU_WEBSITE_GOOGLE_CLIENT_ID" }
 GOOGLE_CLIENT_SECRET= { provider = "project", value = "UBUNTU_WEBSITE_GOOGLE_CLIENT_SECRET" }
 
+# The ubuntusoftware.net app password that .github/workflows/syndication-bluesky.yml
+# posts with. GitHub keeps a copy as the repo secret BLUESKY_APP_PASSWORD, which
+# can't be read back; after changing it here, set that copy from this one:
+#   fnox exec -- sh -c 'printf %s "$BLUESKY_APP_PASSWORD" | gh secret set BLUESKY_APP_PASSWORD -R joeblew999/ubuntu-website'
+BLUESKY_APP_PASSWORD = { provider = "project", value = "UBUNTU_WEBSITE_BLUESKY_APP_PASSWORD" }
+
+# The API keys the binaries read. Each task passes only its own (fnox exec --only NAME -- <binary> <command>).
+# autotranslate:*
+DEEPL_API_KEY = { provider = "project", value = "UBUNTU_WEBSITE_DEEPL_API_KEY" }
+CLAUDE_API_KEY = { provider = "project", value = "UBUNTU_WEBSITE_CLAUDE_API_KEY" }
+# cfanalytics:* (Account Analytics:Read). monitor-cfanalytics.yml passes GitHub's CLOUDFLARE_API_TOKEN as this; on
+# GitHub's machines there's no NodeWarden to read, so fnox warns (if_missing) and the task keeps the workflow's value.
+# A new one: mise run playwright:cloudflare-token (stores it here).
+UBUNTU_WEBSITE_CF_TOKEN = { provider = "project", value = "UBUNTU_WEBSITE_CF_TOKEN", if_missing = "warn" }
+# mailerlite:*, and the Worker's required secret when it runs locally:
+#   fnox exec --only MAILERLITE_API_KEY -- mise run cloudflare:06-serve   (wrangler reads a required secret from the environment)
+MAILERLITE_API_KEY = { provider = "project", value = "UBUNTU_WEBSITE_MAILERLITE_API_KEY" }
+# The SMTP2GO relay's password (its host, port and username are plain settings in .env). Nothing in the repo reads it yet.
+SMTP2GO_PASSWORD = { provider = "project", value = "UBUNTU_WEBSITE_SMTP2GO_PASSWORD" }
+
 # Added when the global secret list was removed (each repo lists its own):
 CLOUDFLARE_API_TOKEN = { provider = "shared", value = "CLOUDFLARE_API_TOKEN" }

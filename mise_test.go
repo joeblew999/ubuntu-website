@@ -61,7 +61,9 @@ func checkTaskNames(t *testing.T, miseFiles []string) {
 			b, _ := os.ReadFile(path)
 			for _, m := range named.FindAllStringSubmatch(string(b), -1) {
 				checked++
-				if !tasks[m[1]] {
+				// vault:* are the machine-wide NodeWarden tasks (~/.config/mise/tasks/vault/, installed by the nodewarden
+				// repo's setup), so they're no task of this repo: the Go hands secrets to them (mise run vault:set).
+				if !tasks[m[1]] && !strings.HasPrefix(m[1], "vault:") {
 					t.Errorf("%s names mise run %s, which isn't a task", path, m[1])
 				}
 			}

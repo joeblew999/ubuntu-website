@@ -23,7 +23,7 @@ USE MISE: every task is `mise run <task>` (`mise tasks` lists them), and the roo
 - Examples: `.mise/tasks/google-mcp.toml` ↔ `cmd/google-mcp/`, `.mise/tasks/theme.toml` ↔ `cmd/theme/`, `.mise/tasks/sitecheck.toml` ↔ `cmd/sitecheck/` (its scheduled workflow, `monitor-sitecheck.yml`, runs `mise run sitecheck:issue`).
 - **No scripts, no shell logic**: there is no `scripts/` folder. Where each piece goes: a step on the whole repo that only runs a tool → a `root:*` task in `mise.toml` (`root:build` is `hugo …`); anything with logic → Go, a command of its domain's binary (`cmd/<binary>/<command>.go`) with its task in that binary's `.mise/tasks/<binary>.toml` (the theme scripts became `cmd/theme/update.go`, `css.go`); a file from upstream that we run unmodified sits beside the Go that runs it (`cmd/theme/themeGenerator.js`).
 - **The site is a Cloudflare Worker, run by mise-cloudflare** (off Cloudflare Pages since 2026-11-04: Pages is Cloudflare's dead end). `wrangler.jsonc` serves the Hugo build (`public/`) as static assets on `www.ubuntusoftware.net` (a Workers custom domain), and `worker/index.js` for `/api/*` (`/api/health`, `/api/webhook/mailerlite`, Web3Forms → MailerLite). mise-cloudflare (pinned in `.mise/config.toml`; `mise run cloudflare` says where it is and what's next; `docs/mise-cloudflare/README.md`; the `cloudflare` skill) owns its login (a wrangler profile, `ubuntusoftware-net`: no API token), its secret (`MAILERLITE_API_KEY`), deploys and previews: Workers Builds builds every push (`npx -y @jdxcode/mise@<min_version> run --skip-tools root:cloudflare-build`, then `npx wrangler deploy`), main as production, every other branch as a preview (`mise run url:branch`). Never run wrangler bare: `mise run cloudflare:run-wrangler`. `package.json`'s `build` script is `mise run root:build`, which mise-cloudflare runs before serving and deploying; its `setup` is `root:deps` (an alias). `static/.assetsignore` keeps the local airspace data and video cache out of the assets (25 MiB a file). `ubuntusoftware.net` is an originless proxied record (`192.0.2.0`) that a redirect rule sends to www; the zone's Always Use HTTPS upgrades http first. `min_version` in `mise.toml` is the mise version CI and Cloudflare run.
-- **Cloudflare tokens**: none for the Worker (the repo's login). This repo's own tools that call Cloudflare's API (cfanalytics) read `UBUNTU_WEBSITE_CF_TOKEN` from `.env`, named so no Cloudflare tool reads it: wrangler takes `CLOUDFLARE_API_TOKEN` and `CF_API_TOKEN` over any login, and mise-cloudflare refuses either. The zone's cache and Email Routing are Cloudflare's own CLI, `cf` (`cf:*` tasks, on `cf:login`).
+- **Cloudflare tokens**: none for the Worker (the repo's login). This repo's own tools that call Cloudflare's API (cfanalytics) read `UBUNTU_WEBSITE_CF_TOKEN` (NodeWarden, through fnox: `fnox.toml`; in CI the workflow's), named so no Cloudflare tool reads it: wrangler takes `CLOUDFLARE_API_TOKEN` and `CF_API_TOKEN` over any login, and mise-cloudflare refuses either. The zone's cache and Email Routing are Cloudflare's own CLI, `cf` (`cf:*` tasks, on `cf:login`).
 
 **Upgrading** (`.mise/tasks/upgrade.toml`, `cmd/upgrade`):
 
@@ -86,7 +86,7 @@ Blog posts auto-post to Bluesky via `.github/workflows/syndication-bluesky.yml`.
 - Runs every 6 hours (or manual trigger)
 - RSS feed: `https://www.ubuntusoftware.net/blog/index.xml`
 - Account: `ubuntusoftware.net`
-- Secret: `BLUESKY_APP_PASSWORD` (GitHub repo secret)
+- Secret: `BLUESKY_APP_PASSWORD`, an app password kept in NodeWarden (`UBUNTU_WEBSITE_BLUESKY_APP_PASSWORD`, listed in `fnox.toml`); the GitHub repo secret is a copy, set from it as `fnox.toml` shows
 
 Social preview cards use `og-image.png` (site default) since SVGs don't work for social media previews.
 
@@ -539,7 +539,7 @@ Automatic translation of Hugo markdown using DeepL API. Preserves front matter, 
 
 **Setup:**
 1. Get free API key at https://www.deepl.com/pro-api (500k chars/month free)
-2. Add to `.env`: `DEEPL_API_KEY=your-key-here`
+2. Store it in NodeWarden: `mise run vault:set UBUNTU_WEBSITE_DEEPL_API_KEY` (hidden prompt). The tasks read it through fnox as `DEEPL_API_KEY` (`fnox.toml`).
 
 **CLI:** `cmd/autotranslate/main.go`
 **Package:** `internal/autotranslate/`
