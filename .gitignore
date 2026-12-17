@@ -70,3 +70,5 @@ static/airspace/tiles/
 .cloudflare/
 # mise's override for one machine: mise-check's own checkout pins its build there (local)
 .mise/config.local.toml
+# The Worker's local secrets, a stray Cloudflare token, and cf's login cache: never committed
+.dev.vars
