@@ -45,36 +45,6 @@ processes:
       max_restarts: 3
     disabled: true
 
-  # Optional: Enable for Gmail webhook server (email sending via HTTP)
-  gmail-server:
-    command: mise run google:gmail server --port 8087
-    readiness_probe:
-      http_get:
-        host: 127.0.0.1
-        port: 8087
-        path: "/health"
-      initial_delay_seconds: 2
-      period_seconds: 10
-    availability:
-      restart: on_failure
-      max_restarts: 3
-    disabled: true
-
-  # Optional: Enable for Calendar webhook server (event management via HTTP)
-  calendar-server:
-    command: mise run google:calendar server --port 8088
-    readiness_probe:
-      http_get:
-        host: 127.0.0.1
-        port: 8088
-        path: "/health"
-      initial_delay_seconds: 2
-      period_seconds: 10
-    availability:
-      restart: on_failure
-      max_restarts: 3
-    disabled: true
-
   # PMTiles server for airspace demo (Hugo can't handle range requests)
   # Serves tiles from static/airspace/tiles/ on port 8765
   pmtiles-server:

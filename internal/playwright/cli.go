@@ -9,7 +9,7 @@ import (
 
 	"github.com/joeblew999/ubuntu-website/internal/browser"
 	"github.com/joeblew999/ubuntu-website/internal/browser/sites"
-	"github.com/joeblew999/ubuntu-website/internal/google/gmail"
+	"github.com/joeblew999/ubuntu-website/internal/browser/gmail"
 
 	"github.com/joeblew999/ubuntu-website/internal/cli"
 )
@@ -117,7 +117,7 @@ func (a *cliApp) run(args []string) error {
 	case "install":
 		return a.runInstall()
 
-	// Gmail commands - delegate to internal/google/gmail
+	// Gmail commands - delegate to internal/browser/gmail
 	case "gmail-sendas":
 		return a.runGmailSendAs(subArgs)
 	case "gmail-settings":
@@ -179,7 +179,7 @@ func (a *cliApp) runInstall() error {
 }
 
 // =============================================================================
-// Gmail Commands - Delegate to internal/google/gmail
+// Gmail Commands - Delegate to internal/browser/gmail
 // =============================================================================
 
 func (a *cliApp) runGmailSendAs(args []string) error {

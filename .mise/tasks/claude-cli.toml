@@ -4,7 +4,6 @@
 #   mise run claude-cli:status          what's installed, and what needs doing
 #   mise run claude-cli:ensure          installed (Anthropic's installer for this OS), at least 2.0.0; ensure <version>
 #   mise run claude-cli:cleanup         the old npm/bun installations removed
-#   mise run claude-cli:mcp list        the MCP servers
 
 ["claude-cli:build"]
 description = "Build claude-cli (cmd/claude-cli) into bin/: the claude-cli:* tasks run it"
@@ -39,8 +38,3 @@ run = 'claude-cli version-check'
 description = "The native CLI installed with Anthropic's installer for this OS, or upgraded, to at least a version (default 2.0.0)"
 depends = ["claude-cli:build"]
 run = 'claude-cli ensure'
-
-["claude-cli:mcp"]
-description = "The MCP servers Claude Code runs: list, status, add, enable, restart, refresh-tokens, kill"
-depends = ["claude-cli:build"]
-run = 'claude-cli mcp'

@@ -10,7 +10,7 @@ USE MISE: every task is `mise run <task>` (`mise tasks` lists them), and the roo
 
 ### Tools: mise installs and runs
 
-- Every third-party tool (hugo, node, aube, process-compose, gh, terraform, google-mcp-server, fnox, jq, git-lfs, go-mod-upgrade) is pinned in `mise.toml`; wrangler is pinned in `package.json` (aube installs it; mise-cloudflare requires it there). Go is pinned by the `toolchain` line in `go.mod` (its `go` line is the minimum language version). CI installs the same pins via `jdx/mise-action`; Cloudflare's Workers Builds installs only the build's (`root:cloudflare-build`).
+- Every third-party tool (hugo, node, aube, process-compose, gh, fnox, jq, git-lfs, go-mod-upgrade) is pinned in `mise.toml`; wrangler is pinned in `package.json` (aube installs it; mise-cloudflare requires it there). Go is pinned by the `toolchain` line in `go.mod` (its `go` line is the minimum language version). CI installs the same pins via `jdx/mise-action`; Cloudflare's Workers Builds installs only the build's (`root:cloudflare-build`).
 - Tasks call tools by name and never install them (no `brew install`, `curl | bash`, `go install` for third-party tools): mise installs every pin (`mise install`, or `mise run root:setup`).
 - New tool → add it to `[tools]` in `mise.toml` with an exact version.
 
@@ -20,7 +20,7 @@ USE MISE: every task is `mise run <task>` (`mise tasks` lists them), and the roo
 - **CI runs the control plane, nothing else** (SSOT): `.github/workflows/core-ci.yml` is `mise run root:ci`, and `root:ci` depends on every check (`root:check-mise`, `root:check-workflows` (actionlint), `root:check-actions` (pinact: actions pinned to SHAs), `root:test`, `root:test-worker`, `theme:check`, `root:build`, `sitecheck:links` (every link of the build lands)). A new check is a task `root:ci` depends on; `mise run root:ci` locally does exactly what CI does.
 - **One task file per Go binary: `.mise/tasks/<binary>.toml`.** Tasks are `<binary>:<command>`, each one line running `<binary> <command>`, i.e. `cmd/<binary>/<command>.go` (a file per command, holding the function named for it); `<binary>:build` builds it into `bin/`, and the others `depends` on it. Flags are declared in the task's `usage` and passed by name (`{% if usage.x %} --x{% endif %}`); a binary whose commands parse their own flags in `internal/` takes no `usage`, and mise passes the task's arguments through (`mise run translate:content missing --github-issue`; `internal/cli.Interspersed` lets a binary's global flags follow its command). No shell syntax; logic in Go, not in the TOML. A domain that only runs tools gets a task file of its own too (`.mise/tasks/hugo.toml`: `hugo:dev` = `hugo server …`; `dev.toml`: `dev:up` = process-compose), held to the rules every task is (mise-check ≥ v0.3.0; given no `GO_CMD`, a file of tool tasks passes on them).
 - **misecheck holds it together** (`github.com/joeblew999/mise-check`; `mise_test.go`, `mise run root:check-mise`, in CI): `mise.toml` and every `.mise/tasks/*.toml`, each task file strictly against its own binary, both ways: every task's command is there, every command is run by a task, every flag on both sides, every task name the binary's Go prints is a task. A new task file is checked as soon as it exists.
-- Examples: `.mise/tasks/google-mcp.toml` ↔ `cmd/google-mcp/`, `.mise/tasks/theme.toml` ↔ `cmd/theme/`, `.mise/tasks/sitecheck.toml` ↔ `cmd/sitecheck/` (its scheduled workflow, `monitor-sitecheck.yml`, runs `mise run sitecheck:issue`).
+- Examples: `.mise/tasks/theme.toml` ↔ `cmd/theme/`, `.mise/tasks/sitecheck.toml` ↔ `cmd/sitecheck/` (its scheduled workflow, `monitor-sitecheck.yml`, runs `mise run sitecheck:issue`).
 - **No scripts, no shell logic**: there is no `scripts/` folder. Where each piece goes: a step on the whole repo that only runs a tool → a `root:*` task in `mise.toml` (`root:build` is `hugo …`); anything with logic → Go, a command of its domain's binary (`cmd/<binary>/<command>.go`) with its task in that binary's `.mise/tasks/<binary>.toml` (the theme scripts became `cmd/theme/update.go`, `css.go`); a file from upstream that we run unmodified sits beside the Go that runs it (`cmd/theme/themeGenerator.js`).
 - **The site is a Cloudflare Worker, run by mise-cloudflare** (off Cloudflare Pages since 2026-11-04: Pages is Cloudflare's dead end). `wrangler.jsonc` serves the Hugo build (`public/`) as static assets on `www.ubuntusoftware.net` (a Workers custom domain), and `worker/index.js` for `/api/*` (`/api/health`, `/api/webhook/mailerlite`, Web3Forms → MailerLite). mise-cloudflare (pinned in `.mise/config.toml`; `mise run cloudflare` says where it is and what's next; `docs/mise-cloudflare/README.md`; the `cloudflare` skill) owns its login (a wrangler profile, `ubuntusoftware-net`: no API token), its secret (`MAILERLITE_API_KEY`), deploys and previews: Workers Builds builds every push (`npx -y @jdxcode/mise@<min_version> run --skip-tools root:cloudflare-build`, then `npx wrangler deploy`), main as production, every other branch as a preview (`mise run url:branch`). Never run wrangler bare: `mise run cloudflare:run-wrangler`. `package.json`'s `build` script is `mise run root:build`, which mise-cloudflare runs before serving and deploying; its `setup` is `root:deps` (an alias). `static/.assetsignore` keeps the local airspace data and video cache out of the assets (25 MiB a file). `ubuntusoftware.net` is an originless proxied record (`192.0.2.0`) that a redirect rule sends to www; the zone's Always Use HTTPS upgrades http first. `min_version` in `mise.toml` is the mise version CI and Cloudflare run.
 - **Cloudflare tokens**: none for the Worker (the repo's login). This repo's own tools that call Cloudflare's API (cfanalytics) read `UBUNTU_WEBSITE_CF_TOKEN` (NodeWarden, through fnox: `fnox.toml`; in CI the workflow's), named so no Cloudflare tool reads it: wrangler takes `CLOUDFLARE_API_TOKEN` and `CF_API_TOKEN` over any login, and mise-cloudflare refuses either. The zone's cache and Email Routing are Cloudflare's own CLI, `cf` (`cf:*` tasks, on `cf:login`).
@@ -39,7 +39,7 @@ USE MISE: every task is `mise run <task>` (`mise tasks` lists them), and the roo
 Each is safe to re-run: with nothing new upstream it changes nothing.
 - New machine: `mise trust && mise run root:setup` (every pinned tool, the npm packages, the Go modules).
 - **npm packages: aube, node the runtime.** aube (pinned in `mise.toml`) installs the site's npm packages from `pnpm-lock.yaml`, in pnpm's format (`.npmrc` `default-lockfile-format=pnpm`, as mise-cloudflare's template does: Cloudflare's build image installs it natively, and aube reads and writes it in place; `prefer-symlinked-executables=true` there makes pnpm's `.bin` entries symlinks, which Hugo's Tailwind step needs) (`mise run root:deps` = `aube install --frozen-lockfile`) and mise's `npm:` tools (wrangler) with its embedded aube; node is the one JavaScript runtime. No bun, no npm installs. `aube-workspace.yaml` also turns off aube's global virtual store: Hugo runs Tailwind under Node's permission model, which reads only inside the project. Dependency build scripts run only if aube's built-in list or `aube-workspace.yaml` allows them; `strictDepBuilds` fails the install on an unreviewed one (`aube ignored-builds`, `aube approve-builds`). Add or bump a package with `aube add -D <pkg>` and commit `package.json` + `aube-lock.yaml`.
-- Not available through mise, so documented instead: tippecanoe (optional, `brew install tippecanoe`; without it airspace uses its Go tiler), gcloud (not needed: `mise run google:auth login` writes Terraform's credentials). The Claude CLI is your machine-wide tool (Anthropic's installer, `mise run claude-cli:ensure`), not a project pin. The project's own Go CLIs (`cmd/*`) are built by their `<binary>:build` tasks, into `bin/`.
+- Not available through mise, so documented instead: tippecanoe (optional, `brew install tippecanoe`; without it airspace uses its Go tiler). The Claude CLI is your machine-wide tool (Anthropic's installer, `mise run claude-cli:ensure`), not a project pin. The project's own Go CLIs (`cmd/*`) are built by their `<binary>:build` tasks, into `bin/`.
 
 ### Code Structure (internal vs pkg)
 - Keep project-only helpers in `internal/` (e.g., `internal/codecinstaller`), not API-stable.
@@ -183,86 +183,6 @@ mise run playwright:open https://...       # Open URL in browser
 }
 ```
 
-Used by `cmd/google` (`google auth login`) for automated Google OAuth flows.
-
-
-
-### Google MCP Setup (Prerequisites for Gmail/Calendar)
-
-**Architecture:**
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                        PROJECT FILES                             │
-├─────────────────────────────────────────────────────────────────┤
-│ mise.toml               - Pins google-mcp-server, fnox, jq      │
-│ .mise/tasks/google-mcp.toml - google-mcp:* setup tasks, each    │
-│                           running cmd/google-mcp/<command>.go   │
-│ fnox.toml               - OAuth client id/secret → keychain     │
-│ .mcp.json               - MCP server config (checked in):       │
-│                           mise exec -- fnox exec -- google-mcp- │
-│                           server                                │
-│ cmd/google/             - Unified Google CLI (gmail, calendar,  │
-│                           drive, ... + auth login/open)         │
-│ internal/googleauth/    - Shared token loading                  │
-│ internal/browser/       - Shared browser automation             │
-└─────────────────────────────────────────────────────────────────┘
-
-┌─────────────────────────────────────────────────────────────────┐
-│                    USER-LEVEL FILES (outside project)           │
-├─────────────────────────────────────────────────────────────────┤
-│ ~/.google-mcp-accounts/ - OAuth tokens (MUST be outside git!)   │
-│ macOS keychain          - GOOGLE_CLIENT_ID / _SECRET (via fnox) │
-└─────────────────────────────────────────────────────────────────┘
-```
-
-The draft blog post (`content/*/blog/google-workspace-mcp-zero-config.md`) uses these `mise run google-mcp:*` names.
-`google:*` is a different thing: the unified Google CLI, `cmd/google` (`.mise/tasks/google.toml`: `google:gmail`, `google:calendar`, `google:auth`, …).
-
-**Why tokens are at `~/.google-mcp-accounts/`:**
-- Security: Tokens contain access to Google account - NEVER commit to git
-- Sharing: Same tokens work across multiple projects
-- Standard: This is where `google-mcp-server` expects them
-
-**One-Command Setup:**
-```bash
-mise run google-mcp:setup    # Full guided setup (interactive)
-```
-
-**Manual Setup Steps:**
-```bash
-# 1. Install the pinned MCP server, fnox, jq
-mise install
-
-# 2. Google Cloud OAuth screens + exact values to enter (opens browser)
-mise run google-mcp:console
-
-# 3. Store client id + secret in the keychain (hidden prompts)
-mise run google-mcp:credentials
-
-# 4. Authenticate (opens browser for Google sign-in), ends with a check
-mise run google-mcp:auth
-```
-
-No step 5: `.mcp.json` is checked in. Restart Claude Code to pick up the server.
-
-**Status Check:**
-```bash
-mise run google-mcp:status   # Binary, keychain secrets, accounts, MCP config
-mise run google-mcp:check    # Token refresh at Google + a real Calendar call
-mise run google-mcp:rotate   # New client secret (copy it in the console)
-```
-
-### Search Console (search-console-mcp)
-
-Google Search Console (+ Bing Webmaster Tools, GA4) through **search-console-mcp** (pinned in `mise.toml`), chosen 2026-11-04 over the other community servers (there is no official one): MIT, versioned releases, read-only by default, signs in through **our** OAuth client (`GOOGLE_CLIENT_ID`/`SECRET` via fnox, as the Google MCP server does), tokens in the macOS keychain, and a CLI as well as the MCP server.
-
-- **For Claude**: the `search-console` server in `.mcp.json` (`mise exec -- fnox exec -- search-console-mcp`): index status, sitemaps, search performance, site health; ask, don't click through the console.
-- **Sign in** (once per machine, interactive, in a terminal): `mise run search-console:setup` (keep read-only).
-- **CLI**: `mise run search-console:run <tool> --siteUrl=sc-domain:ubuntusoftware.net …` (`run --help` lists the tools); `mise run search-console:accounts list`.
-- The Search Console API is enabled in the Google Cloud project by `terraform/google-mcp` (`mise run google-mcp:tf-apply`).
-
-**Google credentials renew themselves where they're used**: the `google-mcp:tf-*` tasks are Go (`cmd/google-mcp/tf_*.go`) that check the application-default credentials with Google first and, when expired or revoked, open the sign-in in the browser and carry on (`internal/google/auth.EnsureGcloudCredentials`); the Google CLI refreshes its access token (`internal/googleauth`). Clicking Allow is the only manual step.
-
 ### Email Sending (SMTP2GO)
 
 **Primary email relay service:** SMTP2GO (smtp2go.com)
@@ -284,115 +204,7 @@ Configured inside Gmail settings to send outbound email through SMTP2GO relay. T
 
 **Future consideration:** Could add direct SMTP2GO API integration (`/email/send` endpoint) for programmatic sending without Gmail.
 
-### Gmail CLI Tool
-
-Unified email sending via the Gmail API, or via Gmail's compose window in your browser. **From address is always `gerard.webb@ubuntusoftware.net`** - hardcoded to prevent mistakes.
-
-**CLI:** `cmd/google` (`google gmail …`), **Package:** `internal/google/gmail.go`, **Tasks:** `mise run google:gmail <subcommand>` (`.mise/tasks/google.toml`)
-
-**Modes:**
-| Mode | Command | Use Case |
-|------|---------|----------|
-| API | `gmail send --mode=api` | Headless, most reliable (default) |
-| Browser | `gmail send --mode=browser` | Fallback when API unavailable: opens compose in your default browser, you click Send |
-| Compose | `gmail compose` | Opens Gmail for user review before send |
-| Server | `gmail server` | HTTP webhook endpoint for external triggers |
-
-**Quick actions:**
-```bash
-mise run google:gmail check     # Verify API connection
-mise run google:gmail list      # Recent messages
-mise run google:gmail server    # Start webhook server (port 8087)
-```
-
-**Send Commands:**
-```bash
-# Send via API (recommended)
-mise run google:gmail send --to user@example.com --subject "Hello" --body "Message"
-
-# Open compose in your browser (fallback; you click Send)
-mise run google:gmail send --mode=browser --to user@example.com --subject "Hello" --body "Message"
-
-# Open compose for review (user clicks send)
-mise run google:gmail compose --to user@example.com --subject "Review" --body "Please check"
-```
-
-**Server Mode (HTTP API):**
-```bash
-# Start server
-mise run google:gmail server --port 8087
-
-# Send via HTTP
-curl -X POST http://localhost:8087/send \
-  -H "Content-Type: application/json" \
-  -d '{"to":"x@y.com","subject":"Test","body":"Hello"}'
-```
-
-**Process Compose:** Add `gmail-server` to dev workflow by enabling in `process-compose.yaml`.
-
-**⚠️ NEVER use Playwright MCP directly for email!** Always use `mise run google:gmail …` - it guarantees the correct From address.
-
-**Signature:** "Ubuntu Software Local AI" (not "Claude")
-
-### Calendar CLI Tool
-
-Unified Google Calendar management via API or browser automation.
-
-**CLI:** `cmd/google` (`google calendar …`), **Package:** `internal/google/calendar.go`, **Tasks:** `mise run google:calendar <subcommand>` (`.mise/tasks/google.toml`)
-
-**Modes:**
-| Mode | Command | Use Case |
-|------|---------|----------|
-| API | `calendar create --mode=api` | Headless, most reliable (default) |
-| Browser | `calendar create --mode=browser` | Fallback when API unavailable |
-| Compose | `calendar compose` | Opens calendar for user review before save |
-| Server | `calendar server` | HTTP webhook endpoint for external triggers |
-
-**Quick actions:**
-```bash
-mise run google:calendar check     # Verify API connection
-mise run google:calendar today     # List today's events
-mise run google:calendar open      # Open Google Calendar in browser
-mise run google:calendar server    # Start webhook server (port 8088)
-```
-
-**Create Commands:**
-```bash
-# Create via API (recommended)
-mise run google:calendar create --title "Meeting" --start "tomorrow 2pm" --end "tomorrow 3pm"
-
-# Create via browser automation (fallback)
-mise run google:calendar create --mode=browser --title "Meeting" --start "tomorrow 2pm" --end "tomorrow 3pm"
-
-# Open calendar for review (user saves)
-mise run google:calendar compose --title "Review" --start "tomorrow 10am" --end "tomorrow 11am"
-```
-
-**List Commands:**
-```bash
-mise run google:calendar list --max 10   # List upcoming events
-mise run google:calendar today          # List today's events
-```
-
-**Time Formats:**
-- RFC3339: `2024-12-13T14:00:00+07:00`
-- Relative: `"today 2pm"`, `"tomorrow 10am"`, `"+1h"`, `"+30m"`
-
-**Server Mode (HTTP API):**
-```bash
-# Start server
-mise run google:calendar server --port 8088
-
-# Create event via HTTP
-curl -X POST http://localhost:8088/create \
-  -H "Content-Type: application/json" \
-  -d '{"title":"Meeting","start":"2024-12-15T14:00:00+07:00","end":"2024-12-15T15:00:00+07:00"}'
-
-# List today's events
-curl http://localhost:8088/today
-```
-
-**Process Compose:** Add `calendar-server` to dev workflow by enabling in `process-compose.yaml`.
+**Sending email** (by hand or by an agent): always from `gerard.webb@ubuntusoftware.net`, signed "Ubuntu Software Local AI" (not "Claude"). Never send by driving Gmail with the Playwright MCP: it can pick the wrong From address. The repo has had no email CLI since 2026-12-17, when the Google CLI (`cmd/google`) went with its deleted OAuth client.
 
 ### Airspace Data Pipeline (BVLOS)
 

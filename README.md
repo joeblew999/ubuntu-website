@@ -102,8 +102,8 @@ mise run cloudflare   # The Worker: deployed, its login, what's next
 
 Secrets are never committed:
 
-- `.env` (gitignored): e.g. `CLOUDFLARE_API_TOKEN` (read by wrangler and the `cf:*` tasks), `DEEPL_API_KEY` (autotranslate)
-- Google MCP OAuth client: macOS keychain via fnox (`fnox.toml`; `mise run google-mcp:credentials`)
+- Keys and passwords live in NodeWarden, the joeblew999 vault. `fnox.toml` names each one, and each task gets only its own through `fnox exec --only`. Set one with `mise run vault:set NAME`.
+- `.env` (gitignored) holds plain settings only, such as account and zone IDs.
 
 ## 🔗 References
 

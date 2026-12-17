@@ -7,12 +7,6 @@
 # ──────────────────────────────────────────────────────────────────────────
 
 # Secret resolution for ubuntu-website: this file declares the contract.
-#
-# Google MCP server (.mcp.json runs `mise exec -- fnox exec -- google-mcp-server`): the OAuth client of the
-# "Desktop app" credentials in Google Cloud. Account tokens stay in ~/.google-mcp-accounts.
-#   mise run google-mcp:secret GOOGLE_CLIENT_ID       # hidden prompt (or stdin)
-#   mise run google-mcp:secret GOOGLE_CLIENT_SECRET
-
 
 [providers.shared]
 # Secrets several projects use: the "Shared" folder in NodeWarden.
@@ -27,9 +21,6 @@ profile = "NodeWarden"
 folder  = "Projects/ubuntu-website"
 
 [secrets]
-GOOGLE_CLIENT_ID= { provider = "project", value = "UBUNTU_WEBSITE_GOOGLE_CLIENT_ID" }
-GOOGLE_CLIENT_SECRET= { provider = "project", value = "UBUNTU_WEBSITE_GOOGLE_CLIENT_SECRET" }
-
 # The ubuntusoftware.net app password that .github/workflows/syndication-bluesky.yml
 # posts with. GitHub keeps a copy as the repo secret BLUESKY_APP_PASSWORD, which
 # can't be read back; after changing it here, set that copy from this one:
