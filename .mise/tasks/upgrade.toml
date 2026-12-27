@@ -1,5 +1,5 @@
 # Upgrading what the repo is built with, each step repeatable: with nothing new upstream it changes nothing. Each
-# upgrade:<command> runs the upgrade binary's command, cmd/upgrade/<command>.go; misecheck holds them together.
+# upgrade:<command> runs the upgrade binary's command, cmd/upgrade/<command>.go; mise_test.go holds them together.
 #   mise run upgrade:all            every step but Hugo's, in order (then review the diff, mise run root:ci, commit)
 #   mise run upgrade:hugo           Hugo, then a branch and its Cloudflare preview build, then main
 

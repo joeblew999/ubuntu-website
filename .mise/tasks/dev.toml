@@ -1,5 +1,5 @@
 # The local dev processes, Hugo and the tools beside it, run by process-compose from process-compose.yaml, with its
-# dashboard on :8099. Tool tasks only: misecheck holds them to the rules every task is.
+# dashboard on :8099. Tool tasks only.
 #   mise run dev:up      start them (dev:down stops them)
 
 ["dev:up"]

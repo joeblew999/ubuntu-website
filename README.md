@@ -2,7 +2,7 @@
 
 **The problem.** A company's website in five languages (English, German, Chinese, Japanese, Vietnamese) drifts a page at a time. An English page changes and nobody can say which of its four translations are now stale or missing; a menu links to a page one language doesn't have; a link breaks. And everything around the pages is a step someone has to remember, done a little differently on every machine: the build, the deploy and a preview of a change, the form that adds a sign-up to the mailing list, new blog posts on Bluesky, noticing that the site is down or that its traffic has changed.
 
-**What ubuntu-website does.** It is [www.ubuntusoftware.net](https://www.ubuntusoftware.net): Hugo builds it on the Hugo Plate theme, from the English pages in `content/english/` and their translations, and a Cloudflare Worker serves the build, with `/api/*` for what needs code (a Web3Forms sign-up added to MailerLite). Every step is a mise task, every tool pinned. `mise run translate:content` says which English pages changed since the last translation and which to translate next, and every Monday a workflow opens an issue for what's missing or stale. `mise run root:ci`, the one thing GitHub's CI runs, builds the site as production does and checks that every link in it lands. A push to `main` deploys it through Cloudflare's Workers Builds, and every other branch gets a preview, run by [mise-cloudflare](https://github.com/joeblew999/mise-cloudflare). Scheduled workflows check the live site from around the world every 6 hours, report a big change in its traffic every Sunday, and post new blog posts to Bluesky.
+**What ubuntu-website does.** It is [www.ubuntusoftware.net](https://www.ubuntusoftware.net): Hugo builds it on the Hugo Plate theme, from the English pages in `content/english/` and their translations, and a Cloudflare Worker serves the build, with `/api/*` for what needs code (a Web3Forms sign-up added to MailerLite). Every step is a mise task, every tool pinned. `mise run translate:content` says which English pages changed since the last translation and which to translate next, and every Monday a workflow opens an issue for what's missing or stale. `mise run root:ci`, the one thing GitHub's CI runs, builds the site as production does and checks that every link in it lands. A push to `main` deploys it through Cloudflare's Workers Builds, and every other branch gets a preview. Scheduled workflows check the live site from around the world every 6 hours, report a big change in its traffic every Sunday, and post new blog posts to Bluesky.
 
 http://localhost:1313
 
@@ -47,7 +47,7 @@ mise trust && mise run root:setup   # pinned tools (mise) + npm packages (aube) 
 mise run dev:up                     # Hugo + tools via process-compose (mise run dev:down to stop)
 ```
 
-Pushing to `main` deploys the Worker (Cloudflare's Workers Builds); every other branch gets a preview (`mise run url:branch`). `mise run cloudflare` shows where the Worker is and what's next.
+Pushing to `main` deploys the Worker (Cloudflare's Workers Builds); every other branch gets a preview (`mise run url:branch`). `mise exec -- wrangler deployments list` shows what is deployed.
 
 ## 📋 Prerequisites
 
@@ -63,7 +63,7 @@ mise run hugo:clean     # Clean artifacts
 mise run upgrade:all    # Upgrade tools, Go modules, the theme, the actions (Hugo: mise run upgrade:hugo)
 mise run root:ci        # Everything CI checks
 
-mise run cloudflare   # The Worker: deployed, its login, what's next
+mise exec -- wrangler deployments list   # The Worker: what is deployed
 ```
 
 ## 🌐 Translation Workflow
@@ -94,7 +94,7 @@ mise run cloudflare   # The Worker: deployed, its login, what's next
 ├── .github/workflows/      # CI (tools installed by mise)
 ├── mise.toml               # Pinned tools
 ├── mise.toml               # The control plane: tool pins, env, repo-wide tasks
-├── .mise/tasks/            # A task file per Go binary (cmd/<binary>), checked by misecheck
+├── .mise/tasks/            # A task file per Go binary (cmd/<binary>), checked by mise_test.go
 └── wrangler.jsonc          # The Worker: public/ as assets, worker/index.js for /api/*
 ```
 

@@ -1,4 +1,4 @@
-# Cloudflare beyond the site's Worker (whose login, deploys and previews are mise-cloudflare's: mise run cloudflare): the
+# Cloudflare beyond the site's Worker (whose login, deploys and previews are wrangler's: CLAUDE.md): the
 # zone's cache and Email Routing, with Cloudflare's own CLI, cf (pinned in mise.toml), on its own login (cf:login, once;
 # no token in .env). A forward is added once in a while, so it's cf's own command, not a task:
 #   cf email-routing rules create --zone 867fb5996096b895b47114b6564ee0fb --name "Forward <from>" \

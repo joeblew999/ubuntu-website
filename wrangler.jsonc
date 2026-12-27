@@ -1,7 +1,7 @@
 {
   // The site: a Cloudflare Worker serving the Hugo build (public/, made by mise run root:build) as static assets, and
-  // worker/index.js for /api/* (the MailerLite webhook). mise-cloudflare runs it: mise run cloudflare shows where it
-  // is and what to run next (its login, deploys, previews; docs/mise-cloudflare/README.md).
+  // worker/index.js for /api/* (the MailerLite webhook). Its login, deploys and previews
+  // are wrangler's own commands (CLAUDE.md).
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "ubuntusoftware-net",
   "main": "worker/index.js",

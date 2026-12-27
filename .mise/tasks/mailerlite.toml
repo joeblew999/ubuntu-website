@@ -4,7 +4,7 @@
 #   mise run mailerlite:subscribers list            mise run mailerlite:subscribers add x@y.com "Name"
 #   mise run mailerlite:server PORT=8086 GROUP_ID=12345   (expose it with a tunnel, set it as Web3Forms' webhook)
 # MAILERLITE_API_KEY comes from NodeWarden: each task's shell is fnox exec --only it (fnox.toml), so it gets that key and
-# no other secret, while run stays <binary> <command> for misecheck.
+# no other secret, while run stays <binary> <command> for mise_test.go.
 
 ["mailerlite:build"]
 description = "Build mailerlite (cmd/mailerlite) into bin/: the mailerlite:* tasks run it"

@@ -7,34 +7,49 @@ import (
 	"regexp"
 	"strings"
 	"testing"
-
-	misecheck "github.com/joeblew999/mise-check"
 )
 
-// TestMise is misecheck (github.com/joeblew999/mise-check) on every mise file here, run by mise run root:check-mise:
-// mise.toml, the control plane, and each task file, .mise/tasks/<binary>.toml, strictly against its own binary,
-// cmd/<binary>/: its commands a file each, run by its tasks, and the task names its Go prints all tasks of the file. A
-// task file with no binary of that name (one that only runs tools) is checked for the rest.
+// TestMise holds the mise files and the Go together, run by mise run root:check-mise (after mise's own check of them,
+// mise tasks validate): a task that runs a binary of cmd/ names a command it has, and every task the Go names is there.
 func TestMise(t *testing.T) {
-	t.Run("mise.toml", func(t *testing.T) { misecheck.Check(t, misecheck.Config{MiseFile: "mise.toml"}) })
 	files, _ := filepath.Glob(filepath.Join(".mise", "tasks", "*.toml"))
 	if len(files) == 0 {
 		t.Fatal("no .mise/tasks/*.toml: did the task files move?")
 	}
-	for _, file := range files {
-		c := misecheck.Config{MiseFile: file}
-		binary := strings.TrimSuffix(filepath.Base(file), ".toml")
-		if st, err := os.Stat(filepath.Join("cmd", binary)); err == nil && st.IsDir() {
-			c.GoCmd, c.GoLayout, c.GoBinaries, c.GoCallers = "cmd", "file", []string{binary}, filepath.Join("cmd", binary)
-		}
-		t.Run(filepath.Base(file), func(t *testing.T) { misecheck.Check(t, c) })
-	}
+	t.Run("commands", func(t *testing.T) { checkCommands(t, files) })
 	t.Run("task names in Go", func(t *testing.T) { checkTaskNames(t, append([]string{"mise.toml"}, files...)) })
 }
 
+// checkCommands: a task whose run starts with <binary> <command>, for a binary of cmd/ with a file per command, has
+// cmd/<binary>/<command>.go (a dash in the command is an underscore in the file). A binary that is one main.go has no commands to check.
+func checkCommands(t *testing.T, files []string) {
+	run := regexp.MustCompile(`(?m)^run\s*=\s*['"]([a-z0-9-]+) ([a-z0-9][a-z0-9-]*)`)
+	checked := 0
+	for _, file := range files {
+		b, err := os.ReadFile(file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, m := range run.FindAllStringSubmatch(string(b), -1) {
+			dir := filepath.Join("cmd", m[1])
+			if src, _ := filepath.Glob(filepath.Join(dir, "*.go")); len(src) < 2 {
+				continue
+			}
+			checked++
+			src := filepath.Join(dir, strings.ReplaceAll(m[2], "-", "_")+".go")
+			if _, err := os.Stat(src); err != nil {
+				t.Errorf("%s runs %s %s, but there is no %s", file, m[1], m[2], src)
+			}
+		}
+	}
+	if checked == 0 {
+		t.Error("no task runs a command of cmd/: did the task files change shape?")
+	}
+	t.Logf("%d commands", checked)
+}
+
 // checkTaskNames: every task the Go anywhere here names to run ("mise run translate:content", in a hint it prints, in
-// internal/ as much as in cmd/) is a task, or an alias of one, of the mise files. misecheck holds each binary's own
-// cmd/<binary> to its file; this is the rest.
+// internal/ as much as in cmd/) is a task, or an alias of one, of the mise files.
 func checkTaskNames(t *testing.T, miseFiles []string) {
 	header := regexp.MustCompile(`(?m)^\[(?:tasks\.)?"?([a-z0-9][a-z0-9:-]*)"?\]$`)
 	alias := regexp.MustCompile(`(?m)^alias\s*=\s*"([^"]+)"`)

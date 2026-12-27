@@ -4,7 +4,7 @@
 #   mise run autotranslate:missing vi --provider claude-cli --dry-run
 #   mise run autotranslate:file content/english/blog/post.md de
 # DEEPL_API_KEY / CLAUDE_API_KEY come from NodeWarden: each task's shell is fnox exec --only those two (fnox.toml), so it
-# gets them and no other secret, while run stays <binary> <command> for misecheck.
+# gets them and no other secret, while run stays <binary> <command> for mise_test.go.
 # Which pages need it: translate:content missing.
 
 ["autotranslate:build"]

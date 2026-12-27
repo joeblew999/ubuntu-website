@@ -1,6 +1,5 @@
 # Hugo by hand: the dev server, a local preview of the production build, and a clean. The site's build is root:build
-# (CI and Cloudflare's builds of the Worker); upgrading Hugo is upgrade:hugo. Tool tasks only: misecheck holds them to the rules every
-# task is (one line, usage passed by name, no POSIX shell).
+# (CI and Cloudflare's builds of the Worker); upgrading Hugo is upgrade:hugo. Tool tasks only.
 
 ["hugo:dev"]
 description = "The Hugo dev server with drafts and future posts, on every address (a phone on the LAN too: mise run lanip:ip)"

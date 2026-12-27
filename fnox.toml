@@ -36,7 +36,7 @@ CLAUDE_API_KEY = { provider = "project", value = "UBUNTU_WEBSITE_CLAUDE_API_KEY"
 # A new one: mise run playwright:cloudflare-token (stores it here).
 UBUNTU_WEBSITE_CF_TOKEN = { provider = "project", value = "UBUNTU_WEBSITE_CF_TOKEN", if_missing = "warn" }
 # mailerlite:*, and the Worker's required secret when it runs locally:
-#   fnox exec --only MAILERLITE_API_KEY -- mise run cloudflare:serve   (wrangler reads a required secret from the environment)
+#   fnox exec --only MAILERLITE_API_KEY -- mise exec -- wrangler dev   (after mise run root:build; wrangler reads a required secret from the environment)
 MAILERLITE_API_KEY = { provider = "project", value = "UBUNTU_WEBSITE_MAILERLITE_API_KEY" }
 # The SMTP2GO relay's password (its host, port and username are plain settings in .env). Nothing in the repo reads it yet.
 SMTP2GO_PASSWORD = { provider = "project", value = "UBUNTU_WEBSITE_SMTP2GO_PASSWORD" }

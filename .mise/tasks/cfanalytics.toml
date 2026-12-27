@@ -3,7 +3,7 @@
 #   mise run cfanalytics:report --days 30 -v
 # The weekly one is .github/workflows/monitor-cfanalytics.yml: mise run cfanalytics:issue.
 # UBUNTU_WEBSITE_CF_TOKEN comes from NodeWarden: each task's shell is fnox exec --only it (fnox.toml), while run
-# stays <binary> <command> for misecheck. In CI, the workflow sets it.
+# stays <binary> <command> for mise_test.go. In CI, the workflow sets it.
 
 ["cfanalytics:build"]
 description = "Build cfanalytics (cmd/cfanalytics) into bin/: the cfanalytics:* tasks run it"

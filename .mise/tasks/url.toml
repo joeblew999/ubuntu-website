@@ -1,5 +1,5 @@
 # The site's pages and dashboards, opened in the browser on any OS. Each url:<command> runs the url binary's command,
-# cmd/url/<command>.go; misecheck holds them together.
+# cmd/url/<command>.go; mise_test.go holds them together.
 
 ["url:build"]
 description = "Build url (cmd/url) into bin/: the url:* tasks run it"

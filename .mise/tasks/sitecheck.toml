@@ -1,5 +1,5 @@
 # Is the site reachable from around the world? check-host.net's nodes check it (no account, no secret); SITE_URL
-# checks another site. Each task runs one command of the sitecheck binary, cmd/sitecheck/<command>.go; misecheck holds
+# checks another site. Each task runs one command of the sitecheck binary, cmd/sitecheck/<command>.go; mise_test.go holds
 # the two together (mise run root:check-mise).
 #   mise run sitecheck:all                       every check
 #   mise run sitecheck:http --nodes 10 --wait 5   a quick one

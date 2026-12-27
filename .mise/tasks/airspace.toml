@@ -1,7 +1,7 @@
 # The FAA airspace data behind the BVLOS demo (/fleet/airspace-demo/): FAA ArcGIS → GeoJSON → PMTiles (tippecanoe if
 # installed, else the Go tiler) → R2, only the datasets the FAA changed since what R2 has, so a run with nothing new
 # changes nothing (the sync rules: internal/airspace/doc.go). Each task runs one command of the airspace binary,
-# cmd/airspace/<command>.go; misecheck holds the two together.
+# cmd/airspace/<command>.go; mise_test.go holds the two together.
 #   mise run airspace:pipeline            sync + tile + manifest, locally (no upload)
 #   mise run airspace:upload              the tiles and manifests to R2 (on the repo's login; in CI, the workflow's token)
 # The weekly one is .github/workflows/sync-airspace.yml. Serving tiles locally: pmtiles-server:serve.
@@ -34,7 +34,7 @@ depends = ["airspace:build"]
 run = 'airspace manifest'
 
 ["airspace:upload"]
-description = "The tiles the last sync built, then the manifests, uploaded to R2 (--test: the endpoints only). wrangler is the npm package's (root:deps): in CI on the workflow's token, here through mise-cloudflare on the repo's login"
+description = "The tiles the last sync built, then the manifests, uploaded to R2 (--test: the endpoints only). wrangler is the npm package's (root:deps): in CI on the workflow's token, here on the repo's login"
 usage = 'flag "--test" help="Test the endpoints, upload nothing"'
 depends = ["airspace:build", "root:deps"]
 run = 'airspace upload{% if usage.test %} --test{% endif %}'

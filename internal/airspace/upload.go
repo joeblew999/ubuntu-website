@@ -22,9 +22,9 @@ func UploadToR2() error {
 		return fmt.Errorf("manifest not found: %s (run 'airspace manifest' first)", manifestPath)
 	}
 
-	// Check wrangler is available, as wranglerCmd runs it
-	if _, err := exec.LookPath(wranglerCmd()[0]); err != nil {
-		return fmt.Errorf("%s not found in PATH: run this through its task, mise run airspace:upload", wranglerCmd()[0])
+	// Check wrangler is available
+	if _, err := exec.LookPath("wrangler"); err != nil {
+		return fmt.Errorf("wrangler not found in PATH: run this through its task, mise run airspace:upload")
 	}
 
 	fmt.Printf("Uploading airspace data to r2://%s/airspace/\n\n", R2Bucket)
@@ -125,18 +125,10 @@ func TestR2Endpoints() error {
 	return fmt.Errorf("some endpoints failed")
 }
 
-// wranglerCmd is how wrangler runs here: in CI, wrangler itself (the npm package: airspace:upload depends on
-// root:deps), on the CLOUDFLARE_API_TOKEN the workflow gives it (no one is there to log in); anywhere else, through mise-cloudflare on the repo's own login (no token).
-func wranglerCmd() []string {
-	if ci := os.Getenv("CI"); ci != "" && ci != "false" && ci != "0" {
-		return []string{"wrangler"}
-	}
-	return []string{"mise-cloudflare", "run-wrangler"}
-}
-
+// wranglerPut uploads a file with wrangler (the npm package: airspace:upload depends on root:deps): in CI on the
+// CLOUDFLARE_API_TOKEN the workflow gives it, anywhere else on the repo's own login, its wrangler profile (no token).
 func wranglerPut(r2Key, filePath string) error {
-	w := wranglerCmd()
-	cmd := exec.Command(w[0], append(w[1:], "r2", "object", "put", r2Key, "--file", filePath, "--remote")...)
+	cmd := exec.Command("wrangler", "r2", "object", "put", r2Key, "--file", filePath, "--remote")
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
 	return cmd.Run()
